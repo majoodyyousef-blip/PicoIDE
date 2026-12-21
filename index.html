@@ -3,249 +3,197 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10131b">
 <title>PicoIDE Mobile</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #10131b;
-  --panel: #191e29;
-  --panel2: #202737;
-  --border: #30394b;
-  --text: #edf1fa;
-  --muted: #929db1;
-  --accent: #8b7cff;
-  --green: #4ed6a0;
-  --red: #ff737d;
+  --bg:#10131b;
+  --panel:#191e29;
+  --panel2:#202737;
+  --border:#30394b;
+  --text:#edf1fa;
+  --muted:#929db1;
+  --accent:#8b7cff;
+  --green:#4ed6a0;
+  --red:#ff737d;
 }
-
-* { box-sizing: border-box; }
-
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,sans-serif;
 }
-
 header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px;
-  border-bottom: 1px solid var(--border);
-  background: #151a24;
-  position: sticky;
-  top: 0;
-  z-index: 5;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px;
+  border-bottom:1px solid var(--border);
+  background:#151a24;
+  position:sticky;
+  top:0;
+  z-index:5;
 }
-
-.brand {
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -.5px;
-}
-
-.brand span { color: var(--accent); }
-
+.brand {font-size:19px;font-weight:750}
+.brand span {color:var(--accent)}
 .connection {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 12px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--muted);
+  font-size:12px;
 }
-
 .dot {
-  width: 9px;
-  height: 9px;
-  background: #687184;
-  border-radius: 50%;
-  flex-shrink: 0;
+  width:9px;height:9px;
+  background:#687184;
+  border-radius:50%;
 }
-
-.dot.connected { background: var(--green); }
-
-main {
-  max-width: 900px;
-  margin: auto;
-  padding: 16px;
-}
-
-h2 {
-  font-size: 15px;
-  margin: 0 0 12px;
-}
-
+.dot.connected {background:var(--green)}
+main {max-width:900px;margin:auto;padding:15px}
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 14px;
-  margin-bottom: 15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:14px;
+  margin-bottom:15px;
 }
-
+h2 {font-size:15px;margin:0 0 12px}
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
 }
-
-button, .file-label {
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--panel2);
-  color: var(--text);
-  padding: 10px 13px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+button,.file-label,select {
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+  padding:10px 12px;
+  font-size:13px;
+  font-weight:600;
 }
-
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
-button.primary {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-}
-
-button.success {
-  border-color: #287b60;
-  color: var(--green);
-}
-
-button.danger {
-  border-color: #87434c;
-  color: var(--red);
-}
-
-button:active, .file-label:active { opacity: .75; }
-
+button {cursor:pointer}
+button:disabled {opacity:.4;cursor:not-allowed}
+button.primary {background:var(--accent);border-color:var(--accent);color:white}
+button.success {color:var(--green)}
+button.danger {color:var(--red)}
+select {width:100%;margin-bottom:10px}
 .editor-wrap {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #0d1119;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  background:#0d1119;
 }
-
 .editor-top {
-  padding: 9px 12px;
-  background: #171d28;
-  color: var(--muted);
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
+  padding:9px 12px;
+  background:#171d28;
+  color:var(--muted);
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
 }
-
 #editor {
-  display: block;
-  width: 100%;
-  min-height: 310px;
-  resize: vertical;
-  border: 0;
-  outline: none;
-  padding: 15px;
-  background: transparent;
-  color: #dce5ff;
-  font-family: Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.65;
-  tab-size: 4;
-  white-space: pre;
+  display:block;
+  width:100%;
+  min-height:310px;
+  resize:vertical;
+  border:0;
+  outline:none;
+  padding:15px;
+  background:transparent;
+  color:#dce5ff;
+  font-family:Consolas,monospace;
+  font-size:14px;
+  line-height:1.65;
+  tab-size:4;
 }
-
 .hint {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin-top: 10px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+  margin-top:10px;
 }
-
-.terminal {
-  background: #090d13;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.terminal-head {
-  padding: 10px 12px;
-  background: #171d28;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-}
-
-#terminalOutput {
-  height: 210px;
-  overflow-y: auto;
-  padding: 12px;
-  color: #b8f3d7;
-  font-family: Consolas, monospace;
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.terminal-input {
-  display: flex;
-  border-top: 1px solid var(--border);
-}
-
-#commandInput {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  background: transparent;
-  color: white;
-  border: 0;
-  outline: none;
-  font-family: monospace;
-}
-
 .status-message {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 10px;
-  min-height: 18px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:10px;
+  min-height:18px;
+  overflow-wrap:anywhere;
 }
-
-.status-message.error { color: var(--red); }
-.status-message.good { color: var(--green); }
-
-.firmware-link {
-  display: inline-block;
-  color: var(--accent);
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 650;
+.status-message.error {color:var(--red)}
+.status-message.good {color:var(--green)}
+.terminal {
+  background:#090d13;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
 }
-
+.terminal-head {
+  padding:10px 12px;
+  background:#171d28;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+}
+#terminalOutput {
+  height:210px;
+  overflow-y:auto;
+  padding:12px;
+  color:#b8f3d7;
+  font-family:Consolas,monospace;
+  font-size:12px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.terminal-input {display:flex;border-top:1px solid var(--border)}
+#commandInput {
+  flex:1;
+  min-width:0;
+  padding:12px;
+  background:transparent;
+  color:white;
+  border:0;
+  outline:none;
+  font-family:monospace;
+}
+.file-label {cursor:pointer}
+input[type=file] {display:none}
+.progress {
+  height:9px;
+  background:#0d1119;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:12px;
+}
+.progress-fill {
+  height:100%;
+  width:0%;
+  background:var(--accent);
+  transition:width .15s;
+}
+.progress-label {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+}
+a {color:var(--accent);text-decoration:none;font-size:13px}
 footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
-  padding: 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:15px;
 }
-
-input[type=file] { display: none; }
-
-@media (max-width: 480px) {
-  main { padding: 11px; }
-  .panel { padding: 11px; }
-  button, .file-label { padding: 10px 11px; }
-  #editor { min-height: 280px; font-size: 13px; }
+@media(max-width:480px) {
+  main {padding:11px}
+  .panel {padding:11px}
+  #editor {min-height:280px;font-size:13px}
 }
 </style>
 </head>
@@ -262,103 +210,157 @@ input[type=file] { display: none; }
 
 <main>
 
-  <section class="panel">
-    <h2>Device connection</h2>
+<section class="panel">
+  <h2>Device connection</h2>
+  <div class="toolbar">
+    <button class="primary" id="serialBtn">Connect MicroPython</button>
+    <button class="success" id="bootBtn">Connect BOOTSEL</button>
+    <button id="disconnectBtn" disabled>Disconnect</button>
+  </div>
+  <div class="hint" id="connectionInfo"></div>
+  <div class="status-message" id="deviceStatus"></div>
+</section>
 
-    <div class="toolbar">
-      <button class="primary" id="serialBtn">Connect MicroPython</button>
-      <button class="success" id="bootBtn">Connect BOOTSEL</button>
-      <button id="disconnectBtn" disabled>Disconnect</button>
+<section class="panel">
+  <h2>Firmware flasher</h2>
+
+  <p class="hint">
+    Select a Raspberry Pi Pico UF2 firmware file. Your Pico must be connected in BOOTSEL mode.
+  </p>
+
+  <div class="toolbar">
+    <label class="file-label" for="uf2Input">Choose UF2 file</label>
+    <input type="file" id="uf2Input" accept=".uf2">
+  </div>
+
+  <div class="hint" id="uf2Info">No firmware selected.</div>
+
+  <button class="primary" id="flashBtn" disabled>
+    Flash Firmware
+  </button>
+
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Waiting for firmware...</div>
+  <div class="status-message" id="flashStatus"></div>
+
+  <div class="hint">
+    Warning: flashing replaces the firmware currently installed on your Pico. Only use firmware intended for your board.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Code presets</h2>
+
+  <select id="presetSelect">
+    <option value="blink">Blink LED - 500 ms</option>
+    <option value="fast">Fast Blink - 100 ms</option>
+    <option value="slow">Slow Blink - 1 second</option>
+  </select>
+
+  <button class="primary" id="loadPresetBtn">Load Preset</button>
+
+  <div class="hint">
+    Presets replace the code currently in the editor.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Python editor</h2>
+
+  <div class="toolbar">
+    <button class="primary" disabled>Run</button>
+    <button class="danger" disabled>Stop</button>
+    <button class="success" disabled>Upload main.py</button>
+  </div>
+
+  <div class="toolbar">
+    <button id="saveBtn">Save project</button>
+    <button id="exportBtn">Export .py</button>
+    <label class="file-label" for="fileInput">Import .py</label>
+    <input type="file" id="fileInput" accept=".py,.txt">
+  </div>
+
+  <div class="editor-wrap">
+    <div class="editor-top">
+      <span>main.py</span>
+      <span>MicroPython</span>
     </div>
+    <textarea id="editor" spellcheck="false"
+      autocapitalize="off" autocomplete="off" autocorrect="off">from machine import Pin
+from time import sleep
 
-    <div class="hint" id="connectionInfo">
-      Choose MicroPython for the serial REPL, or BOOTSEL to detect the Pico's bootloader.
-    </div>
+led = Pin(25, Pin.OUT)
 
-    <div class="status-message" id="deviceStatus"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Python editor</h2>
-
-    <div class="toolbar">
-      <button class="primary" disabled>Run</button>
-      <button class="danger" disabled>Stop</button>
-      <button class="success" disabled>Upload main.py</button>
-    </div>
-
-    <div class="toolbar">
-      <button id="saveBtn">Save project</button>
-      <button id="exportBtn">Export .py</button>
-
-      <label class="file-label" for="fileInput">Import .py</label>
-      <input type="file" id="fileInput" accept=".py,.txt">
-    </div>
-
-    <div class="editor-wrap">
-      <div class="editor-top">
-        <span>main.py</span>
-        <span>MicroPython</span>
-      </div>
-
-      <textarea id="editor" spellcheck="false"
-        autocapitalize="off" autocomplete="off"
-        autocorrect="off">print("Hello from PicoIDE!")
+while True:
+    led.toggle()
+    sleep(0.5)
 </textarea>
+  </div>
+
+  <div class="hint">Edit your MicroPython code here.</div>
+  <div class="status-message" id="editorStatus"></div>
+</section>
+
+<section class="panel">
+  <h2>Serial monitor</h2>
+  <div class="terminal">
+    <div class="terminal-head">
+      <span>MicroPython Serial · 115200 baud</span>
+      <button id="clearBtn">Clear</button>
     </div>
-
-    <div class="hint">
-      The editor is ready. Run and Upload will be enabled after the connection system is working.
+    <div id="terminalOutput">PicoIDE terminal ready.</div>
+    <div class="terminal-input">
+      <input id="commandInput" placeholder="Enter a MicroPython command..." autocomplete="off">
+      <button id="sendBtn" disabled>Send</button>
     </div>
+  </div>
+</section>
 
-    <div class="status-message" id="editorStatus"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Serial monitor</h2>
-
-    <div class="terminal">
-      <div class="terminal-head">
-        <span>MicroPython USB Serial · 115200 baud</span>
-        <button id="clearBtn">Clear</button>
-      </div>
-
-      <div id="terminalOutput">PicoIDE terminal ready.
-Connect using MicroPython mode to begin.</div>
-
-      <div class="terminal-input">
-        <input id="commandInput" type="text"
-          placeholder="Enter a MicroPython command..."
-          autocomplete="off">
-        <button id="sendBtn" disabled>Send</button>
-      </div>
-    </div>
-
-    <div class="hint">
-      Serial commands are available only in MicroPython mode.
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Firmware</h2>
-    <p class="hint">
-      Firmware flashing is not enabled yet. You can still use PicoFlash to install MicroPython.
-    </p>
-    <a class="firmware-link"
-       href="https://picoflash.org/"
-       target="_blank" rel="noopener">
-      Open PicoFlash →
-    </a>
-  </section>
+<section class="panel">
+  <h2>Firmware resources</h2>
+  <a href="https://picoflash.org/" target="_blank" rel="noopener">
+    Open PicoFlash →
+  </a>
+</section>
 
 </main>
 
-<footer>
-  PicoIDE Mobile · Raspberry Pi Pico / RP2040
-</footer>
+<footer>PicoIDE Mobile · Raspberry Pi Pico / RP2040</footer>
 
 <script>
 const $ = id => document.getElementById(id);
+
+const presets = {
+  blink: `from machine import Pin
+from time import sleep
+
+led = Pin(25, Pin.OUT)
+
+while True:
+    led.toggle()
+    sleep(0.5)
+`,
+  fast: `from machine import Pin
+from time import sleep
+
+led = Pin(25, Pin.OUT)
+
+while True:
+    led.toggle()
+    sleep(0.1)
+`,
+  slow: `from machine import Pin
+from time import sleep
+
+led = Pin(25, Pin.OUT)
+
+while True:
+    led.toggle()
+    sleep(1)
+`
+};
 
 const editor = $("editor");
 const terminal = $("terminalOutput");
@@ -366,23 +368,27 @@ const terminal = $("terminalOutput");
 let serialPort = null;
 let serialReader = null;
 let serialReadTask = null;
-
 let picoBoot = null;
+let selectedUF2 = null;
 
 let serialConnected = false;
 let bootConnected = false;
 let connecting = false;
+let flashing = false;
 
-function setStatus(message, type = "") {
-  const el = $("deviceStatus");
-  el.textContent = message;
-  el.className = "status-message " + type;
+function setStatus(message,type="") {
+  $("deviceStatus").textContent = message;
+  $("deviceStatus").className = "status-message " + type;
 }
 
-function editorStatus(message, type = "") {
-  const el = $("editorStatus");
-  el.textContent = message;
-  el.className = "status-message " + type;
+function editorStatus(message,type="") {
+  $("editorStatus").textContent = message;
+  $("editorStatus").className = "status-message " + type;
+}
+
+function flashStatus(message,type="") {
+  $("flashStatus").textContent = message;
+  $("flashStatus").className = "status-message " + type;
 }
 
 function terminalWrite(message) {
@@ -393,69 +399,59 @@ function terminalWrite(message) {
 function updateConnectionUI() {
   const connected = serialConnected || bootConnected;
 
-  $("connectionDot").classList.toggle("connected", connected);
+  $("connectionDot").classList.toggle("connected",connected);
 
-  if (serialConnected && bootConnected) {
-    $("connectionText").textContent = "Two connections";
-  } else if (serialConnected) {
-    $("connectionText").textContent = "MicroPython connected";
-  } else if (bootConnected) {
-    $("connectionText").textContent = "BOOTSEL connected";
-  } else if (connecting) {
-    $("connectionText").textContent = "Connecting...";
-  } else {
-    $("connectionText").textContent = "Not connected";
-  }
+  $("connectionText").textContent =
+    serialConnected ? "MicroPython connected" :
+    bootConnected ? "BOOTSEL connected" :
+    connecting ? "Connecting..." : "Not connected";
 
-  $("serialBtn").disabled = serialConnected || connecting;
-  $("bootBtn").disabled = bootConnected || connecting;
-  $("disconnectBtn").disabled = !connected;
+  $("serialBtn").disabled = serialConnected || connecting || flashing;
+  $("bootBtn").disabled = bootConnected || connecting || flashing;
+  $("disconnectBtn").disabled = !connected || flashing;
   $("sendBtn").disabled = !serialConnected;
+
+  updateFlashButton();
 }
 
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+function updateFlashButton() {
+  $("flashBtn").disabled =
+    !selectedUF2 || !bootConnected || flashing;
 }
 
-/* -------------------------------
-   MICRO PYTHON: WEB SERIAL
--------------------------------- */
+function loadPreset() {
+  editor.value = presets[$("presetSelect").value];
+  editorStatus("Preset loaded into editor.","good");
+}
+
+$("loadPresetBtn").addEventListener("click",loadPreset);
+
+/* MICRO PYTHON SERIAL */
 
 async function connectSerial() {
   if (!("serial" in navigator)) {
-    setStatus(
-      "Web Serial is unavailable in this browser. Android Chrome may not support it on this device.",
-      "error"
-    );
+    setStatus("Web Serial is unavailable in this browser.","error");
     return;
   }
-
-  if (connecting) return;
+  if (connecting || flashing) return;
 
   connecting = true;
   updateConnectionUI();
 
   try {
-    setStatus("Choose your Pico from the serial device picker...");
-
+    setStatus("Choose your Pico from the device picker...");
     const port = await navigator.serial.requestPort();
-
-    await port.open({ baudRate: 115200 });
+    await port.open({baudRate:115200});
 
     serialPort = port;
     serialConnected = true;
 
-    updateConnectionUI();
-
-    setStatus("MicroPython serial connection established.", "good");
-    terminalWrite("\n[MicroPython serial connected at 115200 baud]\n");
+    setStatus("MicroPython serial connected.","good");
+    terminalWrite("\n[MicroPython connected]\n");
 
     serialReadTask = readSerial();
-  } catch (error) {
-    serialConnected = false;
-    serialPort = null;
-
-    setStatus("Serial connection failed: " + error.message, "error");
+  } catch(error) {
+    setStatus("Serial connection failed: " + error.message,"error");
   } finally {
     connecting = false;
     updateConnectionUI();
@@ -465,35 +461,24 @@ async function connectSerial() {
 async function readSerial() {
   if (!serialPort || !serialPort.readable) return;
 
-  const portBeingRead = serialPort;
-  const reader = portBeingRead.readable.getReader();
-
+  const currentPort = serialPort;
+  const reader = currentPort.readable.getReader();
   serialReader = reader;
-
   const decoder = new TextDecoder();
 
   try {
-    while (serialConnected && portBeingRead === serialPort) {
-      const { value, done } = await reader.read();
-
+    while (serialConnected && currentPort === serialPort) {
+      const {value,done} = await reader.read();
       if (done) break;
-
-      if (value) {
-        terminalWrite(decoder.decode(value, { stream: true }));
-      }
+      if (value) terminalWrite(decoder.decode(value,{stream:true}));
     }
-  } catch (error) {
+  } catch(error) {
     if (serialConnected) {
       terminalWrite("\n[Serial error: " + error.message + "]\n");
     }
   } finally {
-    try {
-      reader.releaseLock();
-    } catch (_) {}
-
-    if (serialReader === reader) {
-      serialReader = null;
-    }
+    try { reader.releaseLock(); } catch(_) {}
+    if (serialReader === reader) serialReader = null;
   }
 }
 
@@ -505,106 +490,232 @@ async function sendSerialCommand() {
 
   try {
     const writer = serialPort.writable.getWriter();
-
     try {
-      await writer.write(
-        new TextEncoder().encode(command + "\r\n")
-      );
+      await writer.write(new TextEncoder().encode(command + "\r\n"));
     } finally {
       writer.releaseLock();
     }
-
     terminalWrite("\n> " + command + "\n");
     input.value = "";
-  } catch (error) {
+  } catch(error) {
     terminalWrite("\n[Send error: " + error.message + "]\n");
   }
 }
 
-/* -------------------------------
-   BOOTSEL: WEB USB / PICOBOOT
--------------------------------- */
+/* BOOTSEL CONNECTION */
 
 async function connectBootsel() {
   if (!("usb" in navigator)) {
-    setStatus(
-      "WebUSB is unavailable in this browser. Try opening PicoIDE in a supported Chrome browser over HTTPS.",
-      "error"
-    );
+    setStatus("WebUSB is unavailable in this browser.","error");
     return;
   }
-
-  if (connecting) return;
+  if (connecting || flashing) return;
 
   connecting = true;
   updateConnectionUI();
 
   try {
-    setStatus("Loading PicoFlash PICOBOOT library...");
+    setStatus("Loading PicoFlash library...");
 
     const module = await import(
       "https://picoflash.org/pkg/picoboot.js"
     );
 
-    const Picoboot = module.Picoboot;
+    const device = await module.Picoboot.requestDevice();
 
-    if (!Picoboot) {
-      throw new Error("PicoFlash library did not load correctly.");
-    }
-
-    setStatus("Choose your Pico in BOOTSEL mode...");
-
-    const device = await Picoboot.requestDevice();
-
-    setStatus("Pico selected. Opening PICOBOOT connection...");
-
+    setStatus("Opening PICOBOOT connection...");
     await device.connect();
 
     picoBoot = device;
     bootConnected = true;
 
-    updateConnectionUI();
-
     const info = device.getUsbDeviceInfo();
-    const deviceName = info?.productName || device.getInfo();
+    const name = info?.productName || device.getInfo();
 
-    setStatus(
-      "BOOTSEL connection established. Device: " + deviceName,
-      "good"
-    );
+    setStatus("BOOTSEL connected: " + name,"good");
+    terminalWrite("\n[BOOTSEL connected: " + name + "]\n");
 
-    terminalWrite(
-      "\n[BOOTSEL connected]\n" +
-      "[USB device: " + deviceName + "]\n" +
-      "[PICOBOOT communication ready]\n"
-    );
-
-  } catch (error) {
+  } catch(error) {
     if (picoBoot) {
-      try {
-        await picoBoot.disconnect();
-      } catch (_) {}
+      try { await picoBoot.disconnect(); } catch(_) {}
     }
 
     picoBoot = null;
     bootConnected = false;
 
-    if (error.name === "NotFoundError") {
-      setStatus("No device selected. Make sure the Pico is in BOOTSEL mode.", "error");
-    } else {
-      setStatus("BOOTSEL connection failed: " + error.message, "error");
-    }
+    setStatus(
+      error.name === "NotFoundError"
+        ? "No device selected."
+        : "BOOTSEL error: " + error.message,
+      "error"
+    );
   } finally {
     connecting = false;
     updateConnectionUI();
   }
 }
 
-/* -------------------------------
-   DISCONNECT
--------------------------------- */
+/* UF2 FILE SELECTION */
+
+$("uf2Input").addEventListener("change",event => {
+  selectedUF2 = event.target.files[0] || null;
+
+  if (!selectedUF2) {
+    $("uf2Info").textContent = "No firmware selected.";
+    updateFlashButton();
+    return;
+  }
+
+  if (!selectedUF2.name.toLowerCase().endsWith(".uf2")) {
+    selectedUF2 = null;
+    $("uf2Info").textContent = "Please select a .uf2 file.";
+    updateFlashButton();
+    return;
+  }
+
+  $("uf2Info").textContent =
+    selectedUF2.name + " · " +
+    (selectedUF2.size / 1024).toFixed(1) + " KB";
+
+  $("progressFill").style.width = "0%";
+  $("progressLabel").textContent = "Firmware selected.";
+  flashStatus("");
+  updateFlashButton();
+});
+
+/* UF2 FLASHING */
+
+async function flashFirmware() {
+  if (!selectedUF2 || !bootConnected || !picoBoot || flashing) return;
+
+  const confirmed = confirm(
+    "Flash " + selectedUF2.name +
+    " to your Pico? This will replace its current firmware."
+  );
+
+  if (!confirmed) return;
+
+  flashing = true;
+  updateConnectionUI();
+
+  $("progressFill").style.width = "0%";
+  $("progressLabel").textContent = "Reading firmware...";
+  flashStatus("Validating UF2 file...");
+
+  try {
+    const [uf2Module] = await Promise.all([
+      import("https://picoflash.org/js/uf2/uf2.js")
+    ]);
+
+    const buffer = await selectedUF2.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    const parsed = uf2Module.uf2ToRuns(bytes);
+    const target = picoBoot.getTarget();
+    const chip = target.type;
+
+    if (chip !== "RP2040" && chip !== "RP2350") {
+      throw new Error("Unsupported chip type: " + chip);
+    }
+
+    const otherChip = uf2Module.uf2OtherChip(
+      parsed.families,
+      chip
+    );
+
+    if (otherChip) {
+      throw new Error(
+        "This firmware is for " + otherChip +
+        ", but your board is " + chip + "."
+      );
+    }
+
+    const outside = uf2Module.outsideFlash(
+      parsed.spans,
+      chip
+    );
+
+    if (outside !== null) {
+      throw new Error(
+        "UF2 contains data outside the " + chip +
+        " flash region at 0x" + outside.toString(16)
+      );
+    }
+
+    const totalBytes = parsed.runs.reduce(
+      (sum,run) => sum + run.data.length, 0
+    );
+
+    if (!totalBytes || !parsed.runs.length) {
+      throw new Error("No flash data found in UF2 file.");
+    }
+
+    flashStatus(
+      "Validated " + chip + " firmware. Preparing flash...",
+      "good"
+    );
+
+    let completed = 0;
+
+    for (let i = 0; i < parsed.runs.length; i++) {
+      const run = parsed.runs[i];
+
+      $("progressLabel").textContent =
+        "Flashing section " + (i + 1) +
+        " of " + parsed.runs.length + "...";
+
+      await picoBoot.flashEraseAndWrite(
+        run.address,
+        run.data
+      );
+
+      completed += run.data.length;
+
+      const percent = Math.round(
+        completed / totalBytes * 100
+      );
+
+      $("progressFill").style.width = percent + "%";
+      $("progressLabel").textContent =
+        percent + "% · " +
+        (completed / 1024).toFixed(1) + " KB written";
+    }
+
+    flashStatus(
+      "Firmware flashed successfully!",
+      "good"
+    );
+
+    $("progressFill").style.width = "100%";
+    $("progressLabel").textContent = "Flashing complete.";
+
+    terminalWrite(
+      "\n[UF2 flashed successfully: " +
+      selectedUF2.name + "]\n"
+    );
+
+  } catch(error) {
+    flashStatus(
+      "Flashing failed: " + error.message,
+      "error"
+    );
+
+    $("progressLabel").textContent = "Flashing failed.";
+    terminalWrite("\n[Flash error: " + error.message + "]\n");
+
+  } finally {
+    flashing = false;
+    updateConnectionUI();
+  }
+}
+
+$("flashBtn").addEventListener("click",flashFirmware);
+
+/* DISCONNECT */
 
 async function disconnectAll() {
+  if (flashing) return;
+
   setStatus("Disconnecting...");
 
   if (serialConnected) {
@@ -614,87 +725,61 @@ async function disconnectAll() {
     const port = serialPort;
 
     if (reader) {
-      try {
-        await reader.cancel();
-      } catch (_) {}
+      try { await reader.cancel(); } catch(_) {}
     }
 
     if (serialReadTask) {
-      try {
-        await serialReadTask;
-      } catch (_) {}
+      try { await serialReadTask; } catch(_) {}
     }
 
     if (port) {
-      try {
-        await port.close();
-      } catch (_) {}
+      try { await port.close(); } catch(_) {}
     }
 
     serialPort = null;
     serialReader = null;
     serialReadTask = null;
-
     terminalWrite("\n[MicroPython disconnected]\n");
   }
 
   if (picoBoot) {
-    try {
-      await picoBoot.disconnect();
-    } catch (_) {}
-
+    try { await picoBoot.disconnect(); } catch(_) {}
     picoBoot = null;
     bootConnected = false;
-
     terminalWrite("\n[BOOTSEL disconnected]\n");
   }
 
   bootConnected = false;
-  connecting = false;
-
   updateConnectionUI();
-  setStatus("All connections disconnected.");
+  setStatus("Disconnected.");
 }
 
-/* -------------------------------
-   PROJECT FILES
--------------------------------- */
+/* PROJECT FILES */
 
 function saveProject() {
   try {
-    localStorage.setItem("picoide-main-py", editor.value);
-    editorStatus("Project saved on this phone.", "good");
-  } catch (error) {
-    editorStatus("Could not save project: " + error.message, "error");
+    localStorage.setItem("picoide-main-py",editor.value);
+    editorStatus("Project saved on this phone.","good");
+  } catch(error) {
+    editorStatus("Save failed: " + error.message,"error");
   }
 }
 
 function loadSavedProject() {
   try {
     const saved = localStorage.getItem("picoide-main-py");
-
-    if (saved !== null) {
-      editor.value = saved;
-      editorStatus("Your saved project was restored.");
-    }
-  } catch (error) {
-    editorStatus("Could not restore project.");
-  }
+    if (saved !== null) editor.value = saved;
+  } catch(_) {}
 }
 
 function exportProject() {
-  const blob = new Blob([editor.value], {
-    type: "text/x-python"
-  });
-
+  const blob = new Blob([editor.value],{type:"text/x-python"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = "main.py";
   link.click();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url),1000);
 }
 
 async function importProject(file) {
@@ -702,252 +787,50 @@ async function importProject(file) {
 
   try {
     editor.value = await file.text();
-    editorStatus("Imported " + file.name, "good");
-  } catch (error) {
-    editorStatus("Could not import file: " + error.message, "error");
+    editorStatus("Imported " + file.name,"good");
+  } catch(error) {
+    editorStatus("Import failed: " + error.message,"error");
   }
 }
 
-/* -------------------------------
-   BUTTONS
--------------------------------- */
+/* BUTTONS */
 
-$("serialBtn").addEventListener("click", connectSerial);
-$("bootBtn").addEventListener("click", connectBootsel);
-$("disconnectBtn").addEventListener("click", disconnectAll);
+$("serialBtn").addEventListener("click",connectSerial);
+$("bootBtn").addEventListener("click",connectBootsel);
+$("disconnectBtn").addEventListener("click",disconnectAll);
+$("sendBtn").addEventListener("click",sendSerialCommand);
 
-$("sendBtn").addEventListener("click", sendSerialCommand);
-
-$("commandInput").addEventListener("keydown", event => {
+$("commandInput").addEventListener("keydown",event => {
   if (event.key === "Enter") sendSerialCommand();
 });
 
-$("saveBtn").addEventListener("click", saveProject);
-$("exportBtn").addEventListener("click", exportProject);
+$("saveBtn").addEventListener("click",saveProject);
+$("exportBtn").addEventListener("click",exportProject);
 
-$("clearBtn").addEventListener("click", () => {
+$("clearBtn").addEventListener("click",() => {
   terminal.textContent = "";
 });
 
-$("fileInput").addEventListener("change", event => {
+$("fileInput").addEventListener("change",event => {
   importProject(event.target.files[0]);
   event.target.value = "";
 });
 
-editor.addEventListener("input", () => {
+editor.addEventListener("input",() => {
   editorStatus("Unsaved changes");
 });
 
-/* -------------------------------
-   BROWSER COMPATIBILITY
--------------------------------- */
+/* STARTUP */
 
 function checkBrowserSupport() {
-  const serialSupported = "serial" in navigator;
-  const usbSupported = "usb" in navigator;
-
-  const messages = [];
-
-  messages.push(
-    "Web Serial: " + (serialSupported ? "Available" : "Unavailable")
-  );
-
-  messages.push(
-    "WebUSB: " + (usbSupported ? "Available" : "Unavailable")
-  );
-
-  if (!window.isSecureContext) {
-    messages.push("HTTPS is required for browser USB features.");
-  }
-
-  $("connectionInfo").textContent = messages.join(" · ");
+  $("connectionInfo").textContent =
+    "Web Serial: " + ("serial" in navigator ? "Available" : "Unavailable") +
+    " · WebUSB: " + ("usb" in navigator ? "Available" : "Unavailable") +
+    (window.isSecureContext ? "" : " · HTTPS required");
 }
 
 loadSavedProject();
 checkBrowserSupport();
-updateConnectionUI();
-</script>
-
-</body>
-</html>
- await writeText("\x03\x03\x01");
-  await delay(350);
-}
-
-async function runProgram() {
-  if (!connected) return;
-
-  const code = editor.value;
-
-  try {
-    editorStatus("Starting program...");
-
-    await enterRawRepl();
-    await writeText(code + "\x04");
-
-    editorStatus("Program sent to Pico.", "good");
-    terminalWrite("\n[Running editor program]\n");
-  } catch (error) {
-    editorStatus("Run failed: " + error.message, "error");
-  }
-}
-
-async function stopProgram() {
-  if (!connected) return;
-
-  try {
-    await writeText("\x03");
-    terminalWrite("\n[Stop signal sent]\n");
-    editorStatus("Stop signal sent.", "good");
-  } catch (error) {
-    editorStatus("Stop failed: " + error.message, "error");
-  }
-}
-
-// Create a valid Python string literal
-function pythonString(value) {
-  let result = "'";
-
-  for (const char of value) {
-    const code = char.codePointAt(0);
-
-    if (char === "\\") result += "\\\\";
-    else if (char === "'") result += "\\'";
-    else if (char === "\n") result += "\\n";
-    else if (char === "\r") result += "\\r";
-    else if (char === "\t") result += "\\t";
-    else if (code < 32) {
-      result += "\\x" + code.toString(16).padStart(2, "0");
-    }
-    else result += char;
-  }
-
-  return result + "'";
-}
-
-async function uploadProgram() {
-  if (!connected) return;
-
-  try {
-    editorStatus("Preparing main.py...");
-
-    await enterRawRepl();
-
-    const fileContent = pythonString(editor.value);
-
-    const command =
-      "f=open('main.py','w');f.write(" +
-      fileContent +
-      ");f.close()";
-
-    await writeText(command + "\x04");
-    await delay(500);
-
-    await writeText("\x02");
-
-    editorStatus("Upload command sent. Check the terminal.", "good");
-    terminalWrite("\n[Uploading main.py]\n");
-  } catch (error) {
-    editorStatus("Upload failed: " + error.message, "error");
-  }
-}
-
-async function sendCommand() {
-  const input = $("commandInput");
-  const command = input.value;
-
-  if (!connected || !command.trim()) return;
-
-  try {
-    await writeText(command + "\r\n");
-    terminalWrite("\n> " + command + "\n");
-    input.value = "";
-  } catch (error) {
-    terminalWrite("\n[Send error: " + error.message + "]\n");
-  }
-}
-
-function saveProject() {
-  try {
-    localStorage.setItem("picoide-main-py", editor.value);
-    editorStatus("Project saved on this phone.", "good");
-  } catch (error) {
-    editorStatus("Could not save project: " + error.message, "error");
-  }
-}
-
-function loadSavedProject() {
-  const saved = localStorage.getItem("picoide-main-py");
-
-  if (saved !== null) {
-    editor.value = saved;
-    editorStatus("Your saved project was restored.");
-  }
-}
-
-function exportProject() {
-  const blob = new Blob([editor.value], {
-    type: "text/x-python"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "main.py";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
-
-async function importProject(file) {
-  if (!file) return;
-
-  editor.value = await file.text();
-  editorStatus("Imported " + file.name, "good");
-}
-
-// Buttons
-$("connectBtn").addEventListener("click", connectPico);
-$("disconnectBtn").addEventListener("click", disconnectPico);
-$("runBtn").addEventListener("click", runProgram);
-$("stopBtn").addEventListener("click", stopProgram);
-$("uploadBtn").addEventListener("click", uploadProgram);
-$("sendBtn").addEventListener("click", sendCommand);
-$("saveBtn").addEventListener("click", saveProject);
-$("exportBtn").addEventListener("click", exportProject);
-
-$("clearBtn").addEventListener("click", () => {
-  terminal.textContent = "";
-});
-
-$("commandInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendCommand();
-});
-
-$("fileInput").addEventListener("change", event => {
-  importProject(event.target.files[0]);
-  event.target.value = "";
-});
-
-editor.addEventListener("input", () => {
-  editorStatus("Unsaved changes");
-});
-
-// Initial browser compatibility check
-if (!window.isSecureContext) {
-  $("connectionInfo").textContent =
-    "This page needs HTTPS for browser USB features.";
-} else if (!("serial" in navigator)) {
-  $("connectionInfo").textContent =
-    "This browser does not currently expose USB Serial. " +
-    "Editing and saving still work.";
-} else {
-  $("connectionInfo").textContent =
-    "USB Serial API detected. Connect your MicroPython Pico.";
-}
-
-loadSavedProject();
 updateConnectionUI();
 </script>
 
