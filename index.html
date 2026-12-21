@@ -1,0 +1,675 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131b">
+<title>PicoIDE Mobile</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #10131b;
+  --panel: #191e29;
+  --panel2: #202737;
+  --border: #30394b;
+  --text: #edf1fa;
+  --muted: #929db1;
+  --accent: #8b7cff;
+  --green: #4ed6a0;
+  --red: #ff737d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  border-bottom: 1px solid var(--border);
+  background: #151a24;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+}
+
+.brand span { color: var(--accent); }
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  background: #687184;
+  border-radius: 50%;
+}
+
+.dot.connected { background: var(--green); }
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 16px;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px;
+  margin-bottom: 15px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+button, .file-label {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--text);
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+button.success { border-color: #287b60; color: var(--green); }
+button.danger { border-color: #87434c; color: var(--red); }
+
+button:active, .file-label:active { opacity: .75; }
+
+.editor-wrap {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d1119;
+}
+
+.editor-top {
+  padding: 9px 12px;
+  background: #171d28;
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+#editor {
+  display: block;
+  width: 100%;
+  min-height: 310px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  padding: 15px;
+  background: transparent;
+  color: #dce5ff;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.terminal {
+  background: #090d13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.terminal-head {
+  padding: 10px 12px;
+  background: #171d28;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+#terminalOutput {
+  height: 210px;
+  overflow-y: auto;
+  padding: 12px;
+  color: #b8f3d7;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal-input {
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+
+#commandInput {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  background: transparent;
+  color: white;
+  border: 0;
+  outline: none;
+  font-family: monospace;
+}
+
+.status-message {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+  min-height: 18px;
+}
+
+.status-message.error { color: var(--red); }
+.status-message.good { color: var(--green); }
+
+.firmware-link {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 15px;
+}
+
+input[type=file] { display: none; }
+
+@media (max-width: 480px) {
+  main { padding: 11px; }
+  .panel { padding: 11px; }
+  button, .file-label { padding: 10px 11px; }
+  #editor { min-height: 280px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Pico<span>IDE</span></div>
+  <div class="connection">
+    <div class="dot" id="connectionDot"></div>
+    <span id="connectionText">Not connected</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>Device connection</h2>
+
+    <div class="toolbar">
+      <button class="primary" id="connectBtn">Connect Pico</button>
+      <button id="disconnectBtn" disabled>Disconnect</button>
+    </div>
+
+    <div class="hint" id="connectionInfo">
+      Connect your Pico using USB. Make sure MicroPython is installed.
+    </div>
+
+    <div class="status-message" id="deviceStatus"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Python editor</h2>
+
+    <div class="toolbar">
+      <button class="primary" id="runBtn" disabled>Run</button>
+      <button class="danger" id="stopBtn" disabled>Stop</button>
+      <button class="success" id="uploadBtn" disabled>Upload main.py</button>
+    </div>
+
+    <div class="toolbar">
+      <button id="saveBtn">Save project</button>
+      <button id="exportBtn">Export .py</button>
+
+      <label class="file-label" for="fileInput">Import .py</label>
+      <input type="file" id="fileInput" accept=".py,.txt">
+    </div>
+
+    <div class="editor-wrap">
+      <div class="editor-top">
+        <span>main.py</span>
+        <span>MicroPython</span>
+      </div>
+
+      <textarea id="editor" spellcheck="false"
+        autocapitalize="off" autocomplete="off"
+        autocorrect="off">print("Hello from PicoIDE!")
+
+</textarea>
+    </div>
+
+    <div class="hint">
+      Write MicroPython code here. Use Run to execute it on your Pico.
+      Upload main.py saves your program onto the board.
+    </div>
+
+    <div class="status-message" id="editorStatus"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Serial monitor</h2>
+
+    <div class="terminal">
+      <div class="terminal-head">
+        <span>USB Serial · 115200 baud</span>
+        <button id="clearBtn">Clear</button>
+      </div>
+
+      <div id="terminalOutput">PicoIDE terminal ready.
+Connect your Pico to begin.</div>
+
+      <div class="terminal-input">
+        <input id="commandInput" type="text"
+          placeholder="Enter a MicroPython command..."
+          autocomplete="off">
+        <button id="sendBtn" disabled>Send</button>
+      </div>
+    </div>
+
+    <div class="hint">
+      Commands are sent directly to the Pico's serial REPL.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Firmware</h2>
+    <p class="hint">
+      Need to install or update MicroPython? Use PicoFlash to flash
+      a UF2 firmware file in BOOTSEL mode.
+    </p>
+    <a class="firmware-link"
+       href="https://picoflash.org/"
+       target="_blank" rel="noopener">
+      Open PicoFlash →
+    </a>
+  </section>
+
+</main>
+
+<footer>
+  PicoIDE Mobile · Built for Raspberry Pi Pico / RP2040
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const editor = $("editor");
+const terminal = $("terminalOutput");
+
+let port = null;
+let reader = null;
+let connected = false;
+let reading = false;
+
+function setStatus(message, type = "") {
+  const el = $("deviceStatus");
+  el.textContent = message;
+  el.className = "status-message " + type;
+}
+
+function editorStatus(message, type = "") {
+  const el = $("editorStatus");
+  el.textContent = message;
+  el.className = "status-message " + type;
+}
+
+function terminalWrite(message) {
+  terminal.textContent += message;
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function updateConnectionUI() {
+  $("connectionDot").classList.toggle("connected", connected);
+  $("connectionText").textContent =
+    connected ? "Connected" : "Not connected";
+
+  $("connectBtn").disabled = connected;
+  $("disconnectBtn").disabled = !connected;
+  $("runBtn").disabled = !connected;
+  $("stopBtn").disabled = !connected;
+  $("uploadBtn").disabled = !connected;
+  $("sendBtn").disabled = !connected;
+}
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function writeText(text) {
+  if (!port || !port.writable) {
+    throw new Error("No writable serial connection.");
+  }
+
+  const writer = port.writable.getWriter();
+
+  try {
+    await writer.write(new TextEncoder().encode(text));
+  } finally {
+    writer.releaseLock();
+  }
+}
+
+async function readSerial() {
+  if (!port || !port.readable) return;
+
+  reader = port.readable.getReader();
+  reading = true;
+
+  const decoder = new TextDecoder();
+
+  try {
+    while (reading) {
+      const { value, done } = await reader.read();
+
+      if (done) break;
+
+      if (value) {
+        terminalWrite(decoder.decode(value, { stream: true }));
+      }
+    }
+  } catch (error) {
+    if (reading) {
+      terminalWrite("\n[Serial error: " + error.message + "]\n");
+    }
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+    reader = null;
+  }
+}
+
+async function connectPico() {
+  if (!("serial" in navigator)) {
+    setStatus(
+      "USB Serial API is unavailable in this browser or on this device. " +
+      "Try updating Chrome and Android.",
+      "error"
+    );
+    return;
+  }
+
+  try {
+    setStatus("Choose your Pico in the USB device picker...");
+
+    port = await navigator.serial.requestPort();
+
+    await port.open({ baudRate: 115200 });
+
+    connected = true;
+    updateConnectionUI();
+
+    setStatus("Pico connected successfully.", "good");
+    terminalWrite("\n[Connected to Pico at 115200 baud]\n");
+
+    readSerial();
+  } catch (error) {
+    connected = false;
+    updateConnectionUI();
+
+    setStatus("Connection failed: " + error.message, "error");
+  }
+}
+
+async function disconnectPico() {
+  reading = false;
+
+  if (reader) {
+    try { await reader.cancel(); } catch (_) {}
+  }
+
+  try {
+    if (port) await port.close();
+  } catch (_) {}
+
+  port = null;
+  reader = null;
+  connected = false;
+
+  updateConnectionUI();
+  setStatus("Disconnected.");
+  terminalWrite("\n[Disconnected]\n");
+}
+
+// MicroPython raw REPL execution
+async function enterRawRepl() {
+  await writeText("\x03\x03\x01");
+  await delay(350);
+}
+
+async function runProgram() {
+  if (!connected) return;
+
+  const code = editor.value;
+
+  try {
+    editorStatus("Starting program...");
+
+    await enterRawRepl();
+    await writeText(code + "\x04");
+
+    editorStatus("Program sent to Pico.", "good");
+    terminalWrite("\n[Running editor program]\n");
+  } catch (error) {
+    editorStatus("Run failed: " + error.message, "error");
+  }
+}
+
+async function stopProgram() {
+  if (!connected) return;
+
+  try {
+    await writeText("\x03");
+    terminalWrite("\n[Stop signal sent]\n");
+    editorStatus("Stop signal sent.", "good");
+  } catch (error) {
+    editorStatus("Stop failed: " + error.message, "error");
+  }
+}
+
+// Create a valid Python string literal
+function pythonString(value) {
+  let result = "'";
+
+  for (const char of value) {
+    const code = char.codePointAt(0);
+
+    if (char === "\\") result += "\\\\";
+    else if (char === "'") result += "\\'";
+    else if (char === "\n") result += "\\n";
+    else if (char === "\r") result += "\\r";
+    else if (char === "\t") result += "\\t";
+    else if (code < 32) {
+      result += "\\x" + code.toString(16).padStart(2, "0");
+    }
+    else result += char;
+  }
+
+  return result + "'";
+}
+
+async function uploadProgram() {
+  if (!connected) return;
+
+  try {
+    editorStatus("Preparing main.py...");
+
+    await enterRawRepl();
+
+    const fileContent = pythonString(editor.value);
+
+    const command =
+      "f=open('main.py','w');f.write(" +
+      fileContent +
+      ");f.close()";
+
+    await writeText(command + "\x04");
+    await delay(500);
+
+    await writeText("\x02");
+
+    editorStatus("Upload command sent. Check the terminal.", "good");
+    terminalWrite("\n[Uploading main.py]\n");
+  } catch (error) {
+    editorStatus("Upload failed: " + error.message, "error");
+  }
+}
+
+async function sendCommand() {
+  const input = $("commandInput");
+  const command = input.value;
+
+  if (!connected || !command.trim()) return;
+
+  try {
+    await writeText(command + "\r\n");
+    terminalWrite("\n> " + command + "\n");
+    input.value = "";
+  } catch (error) {
+    terminalWrite("\n[Send error: " + error.message + "]\n");
+  }
+}
+
+function saveProject() {
+  try {
+    localStorage.setItem("picoide-main-py", editor.value);
+    editorStatus("Project saved on this phone.", "good");
+  } catch (error) {
+    editorStatus("Could not save project: " + error.message, "error");
+  }
+}
+
+function loadSavedProject() {
+  const saved = localStorage.getItem("picoide-main-py");
+
+  if (saved !== null) {
+    editor.value = saved;
+    editorStatus("Your saved project was restored.");
+  }
+}
+
+function exportProject() {
+  const blob = new Blob([editor.value], {
+    type: "text/x-python"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "main.py";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+async function importProject(file) {
+  if (!file) return;
+
+  editor.value = await file.text();
+  editorStatus("Imported " + file.name, "good");
+}
+
+// Buttons
+$("connectBtn").addEventListener("click", connectPico);
+$("disconnectBtn").addEventListener("click", disconnectPico);
+$("runBtn").addEventListener("click", runProgram);
+$("stopBtn").addEventListener("click", stopProgram);
+$("uploadBtn").addEventListener("click", uploadProgram);
+$("sendBtn").addEventListener("click", sendCommand);
+$("saveBtn").addEventListener("click", saveProject);
+$("exportBtn").addEventListener("click", exportProject);
+
+$("clearBtn").addEventListener("click", () => {
+  terminal.textContent = "";
+});
+
+$("commandInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendCommand();
+});
+
+$("fileInput").addEventListener("change", event => {
+  importProject(event.target.files[0]);
+  event.target.value = "";
+});
+
+editor.addEventListener("input", () => {
+  editorStatus("Unsaved changes");
+});
+
+// Initial browser compatibility check
+if (!window.isSecureContext) {
+  $("connectionInfo").textContent =
+    "This page needs HTTPS for browser USB features.";
+} else if (!("serial" in navigator)) {
+  $("connectionInfo").textContent =
+    "This browser does not currently expose USB Serial. " +
+    "Editing and saving still work.";
+} else {
+  $("connectionInfo").textContent =
+    "USB Serial API detected. Connect your MicroPython Pico.";
+}
+
+loadSavedProject();
+updateConnectionUI();
+</script>
+
+</body>
+</html>
