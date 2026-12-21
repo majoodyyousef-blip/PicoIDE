@@ -63,6 +63,7 @@ header {
   height: 9px;
   background: #687184;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .dot.connected { background: var(--green); }
@@ -115,8 +116,15 @@ button.primary {
   border-color: var(--accent);
 }
 
-button.success { border-color: #287b60; color: var(--green); }
-button.danger { border-color: #87434c; color: var(--red); }
+button.success {
+  border-color: #287b60;
+  color: var(--green);
+}
+
+button.danger {
+  border-color: #87434c;
+  color: var(--red);
+}
 
 button:active, .file-label:active { opacity: .75; }
 
@@ -209,6 +217,8 @@ button:active, .file-label:active { opacity: .75; }
   font-size: 12px;
   margin-top: 10px;
   min-height: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .status-message.error { color: var(--red); }
@@ -256,12 +266,13 @@ input[type=file] { display: none; }
     <h2>Device connection</h2>
 
     <div class="toolbar">
-      <button class="primary" id="connectBtn">Connect Pico</button>
+      <button class="primary" id="serialBtn">Connect MicroPython</button>
+      <button class="success" id="bootBtn">Connect BOOTSEL</button>
       <button id="disconnectBtn" disabled>Disconnect</button>
     </div>
 
     <div class="hint" id="connectionInfo">
-      Connect your Pico using USB. Make sure MicroPython is installed.
+      Choose MicroPython for the serial REPL, or BOOTSEL to detect the Pico's bootloader.
     </div>
 
     <div class="status-message" id="deviceStatus"></div>
@@ -271,9 +282,9 @@ input[type=file] { display: none; }
     <h2>Python editor</h2>
 
     <div class="toolbar">
-      <button class="primary" id="runBtn" disabled>Run</button>
-      <button class="danger" id="stopBtn" disabled>Stop</button>
-      <button class="success" id="uploadBtn" disabled>Upload main.py</button>
+      <button class="primary" disabled>Run</button>
+      <button class="danger" disabled>Stop</button>
+      <button class="success" disabled>Upload main.py</button>
     </div>
 
     <div class="toolbar">
@@ -293,13 +304,11 @@ input[type=file] { display: none; }
       <textarea id="editor" spellcheck="false"
         autocapitalize="off" autocomplete="off"
         autocorrect="off">print("Hello from PicoIDE!")
-
 </textarea>
     </div>
 
     <div class="hint">
-      Write MicroPython code here. Use Run to execute it on your Pico.
-      Upload main.py saves your program onto the board.
+      The editor is ready. Run and Upload will be enabled after the connection system is working.
     </div>
 
     <div class="status-message" id="editorStatus"></div>
@@ -310,12 +319,12 @@ input[type=file] { display: none; }
 
     <div class="terminal">
       <div class="terminal-head">
-        <span>USB Serial · 115200 baud</span>
+        <span>MicroPython USB Serial · 115200 baud</span>
         <button id="clearBtn">Clear</button>
       </div>
 
       <div id="terminalOutput">PicoIDE terminal ready.
-Connect your Pico to begin.</div>
+Connect using MicroPython mode to begin.</div>
 
       <div class="terminal-input">
         <input id="commandInput" type="text"
@@ -326,15 +335,14 @@ Connect your Pico to begin.</div>
     </div>
 
     <div class="hint">
-      Commands are sent directly to the Pico's serial REPL.
+      Serial commands are available only in MicroPython mode.
     </div>
   </section>
 
   <section class="panel">
     <h2>Firmware</h2>
     <p class="hint">
-      Need to install or update MicroPython? Use PicoFlash to flash
-      a UF2 firmware file in BOOTSEL mode.
+      Firmware flashing is not enabled yet. You can still use PicoFlash to install MicroPython.
     </p>
     <a class="firmware-link"
        href="https://picoflash.org/"
@@ -346,7 +354,7 @@ Connect your Pico to begin.</div>
 </main>
 
 <footer>
-  PicoIDE Mobile · Built for Raspberry Pi Pico / RP2040
+  PicoIDE Mobile · Raspberry Pi Pico / RP2040
 </footer>
 
 <script>
@@ -355,10 +363,15 @@ const $ = id => document.getElementById(id);
 const editor = $("editor");
 const terminal = $("terminalOutput");
 
-let port = null;
-let reader = null;
-let connected = false;
-let reading = false;
+let serialPort = null;
+let serialReader = null;
+let serialReadTask = null;
+
+let picoBoot = null;
+
+let serialConnected = false;
+let bootConnected = false;
+let connecting = false;
 
 function setStatus(message, type = "") {
   const el = $("deviceStatus");
@@ -378,46 +391,89 @@ function terminalWrite(message) {
 }
 
 function updateConnectionUI() {
-  $("connectionDot").classList.toggle("connected", connected);
-  $("connectionText").textContent =
-    connected ? "Connected" : "Not connected";
+  const connected = serialConnected || bootConnected;
 
-  $("connectBtn").disabled = connected;
+  $("connectionDot").classList.toggle("connected", connected);
+
+  if (serialConnected && bootConnected) {
+    $("connectionText").textContent = "Two connections";
+  } else if (serialConnected) {
+    $("connectionText").textContent = "MicroPython connected";
+  } else if (bootConnected) {
+    $("connectionText").textContent = "BOOTSEL connected";
+  } else if (connecting) {
+    $("connectionText").textContent = "Connecting...";
+  } else {
+    $("connectionText").textContent = "Not connected";
+  }
+
+  $("serialBtn").disabled = serialConnected || connecting;
+  $("bootBtn").disabled = bootConnected || connecting;
   $("disconnectBtn").disabled = !connected;
-  $("runBtn").disabled = !connected;
-  $("stopBtn").disabled = !connected;
-  $("uploadBtn").disabled = !connected;
-  $("sendBtn").disabled = !connected;
+  $("sendBtn").disabled = !serialConnected;
 }
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function writeText(text) {
-  if (!port || !port.writable) {
-    throw new Error("No writable serial connection.");
+/* -------------------------------
+   MICRO PYTHON: WEB SERIAL
+-------------------------------- */
+
+async function connectSerial() {
+  if (!("serial" in navigator)) {
+    setStatus(
+      "Web Serial is unavailable in this browser. Android Chrome may not support it on this device.",
+      "error"
+    );
+    return;
   }
 
-  const writer = port.writable.getWriter();
+  if (connecting) return;
+
+  connecting = true;
+  updateConnectionUI();
 
   try {
-    await writer.write(new TextEncoder().encode(text));
+    setStatus("Choose your Pico from the serial device picker...");
+
+    const port = await navigator.serial.requestPort();
+
+    await port.open({ baudRate: 115200 });
+
+    serialPort = port;
+    serialConnected = true;
+
+    updateConnectionUI();
+
+    setStatus("MicroPython serial connection established.", "good");
+    terminalWrite("\n[MicroPython serial connected at 115200 baud]\n");
+
+    serialReadTask = readSerial();
+  } catch (error) {
+    serialConnected = false;
+    serialPort = null;
+
+    setStatus("Serial connection failed: " + error.message, "error");
   } finally {
-    writer.releaseLock();
+    connecting = false;
+    updateConnectionUI();
   }
 }
 
 async function readSerial() {
-  if (!port || !port.readable) return;
+  if (!serialPort || !serialPort.readable) return;
 
-  reader = port.readable.getReader();
-  reading = true;
+  const portBeingRead = serialPort;
+  const reader = portBeingRead.readable.getReader();
+
+  serialReader = reader;
 
   const decoder = new TextDecoder();
 
   try {
-    while (reading) {
+    while (serialConnected && portBeingRead === serialPort) {
       const { value, done } = await reader.read();
 
       if (done) break;
@@ -427,70 +483,294 @@ async function readSerial() {
       }
     }
   } catch (error) {
-    if (reading) {
+    if (serialConnected) {
       terminalWrite("\n[Serial error: " + error.message + "]\n");
     }
   } finally {
-    try { reader.releaseLock(); } catch (_) {}
-    reader = null;
+    try {
+      reader.releaseLock();
+    } catch (_) {}
+
+    if (serialReader === reader) {
+      serialReader = null;
+    }
   }
 }
 
-async function connectPico() {
-  if (!("serial" in navigator)) {
+async function sendSerialCommand() {
+  const input = $("commandInput");
+  const command = input.value;
+
+  if (!serialConnected || !serialPort || !command.trim()) return;
+
+  try {
+    const writer = serialPort.writable.getWriter();
+
+    try {
+      await writer.write(
+        new TextEncoder().encode(command + "\r\n")
+      );
+    } finally {
+      writer.releaseLock();
+    }
+
+    terminalWrite("\n> " + command + "\n");
+    input.value = "";
+  } catch (error) {
+    terminalWrite("\n[Send error: " + error.message + "]\n");
+  }
+}
+
+/* -------------------------------
+   BOOTSEL: WEB USB / PICOBOOT
+-------------------------------- */
+
+async function connectBootsel() {
+  if (!("usb" in navigator)) {
     setStatus(
-      "USB Serial API is unavailable in this browser or on this device. " +
-      "Try updating Chrome and Android.",
+      "WebUSB is unavailable in this browser. Try opening PicoIDE in a supported Chrome browser over HTTPS.",
       "error"
     );
     return;
   }
 
+  if (connecting) return;
+
+  connecting = true;
+  updateConnectionUI();
+
   try {
-    setStatus("Choose your Pico in the USB device picker...");
+    setStatus("Loading PicoFlash PICOBOOT library...");
 
-    port = await navigator.serial.requestPort();
+    const module = await import(
+      "https://picoflash.org/pkg/picoboot.js"
+    );
 
-    await port.open({ baudRate: 115200 });
+    const Picoboot = module.Picoboot;
 
-    connected = true;
+    if (!Picoboot) {
+      throw new Error("PicoFlash library did not load correctly.");
+    }
+
+    setStatus("Choose your Pico in BOOTSEL mode...");
+
+    const device = await Picoboot.requestDevice();
+
+    setStatus("Pico selected. Opening PICOBOOT connection...");
+
+    await device.connect();
+
+    picoBoot = device;
+    bootConnected = true;
+
     updateConnectionUI();
 
-    setStatus("Pico connected successfully.", "good");
-    terminalWrite("\n[Connected to Pico at 115200 baud]\n");
+    const info = device.getUsbDeviceInfo();
+    const deviceName = info?.productName || device.getInfo();
 
-    readSerial();
+    setStatus(
+      "BOOTSEL connection established. Device: " + deviceName,
+      "good"
+    );
+
+    terminalWrite(
+      "\n[BOOTSEL connected]\n" +
+      "[USB device: " + deviceName + "]\n" +
+      "[PICOBOOT communication ready]\n"
+    );
+
   } catch (error) {
-    connected = false;
-    updateConnectionUI();
+    if (picoBoot) {
+      try {
+        await picoBoot.disconnect();
+      } catch (_) {}
+    }
 
-    setStatus("Connection failed: " + error.message, "error");
+    picoBoot = null;
+    bootConnected = false;
+
+    if (error.name === "NotFoundError") {
+      setStatus("No device selected. Make sure the Pico is in BOOTSEL mode.", "error");
+    } else {
+      setStatus("BOOTSEL connection failed: " + error.message, "error");
+    }
+  } finally {
+    connecting = false;
+    updateConnectionUI();
   }
 }
 
-async function disconnectPico() {
-  reading = false;
+/* -------------------------------
+   DISCONNECT
+-------------------------------- */
 
-  if (reader) {
-    try { await reader.cancel(); } catch (_) {}
+async function disconnectAll() {
+  setStatus("Disconnecting...");
+
+  if (serialConnected) {
+    serialConnected = false;
+
+    const reader = serialReader;
+    const port = serialPort;
+
+    if (reader) {
+      try {
+        await reader.cancel();
+      } catch (_) {}
+    }
+
+    if (serialReadTask) {
+      try {
+        await serialReadTask;
+      } catch (_) {}
+    }
+
+    if (port) {
+      try {
+        await port.close();
+      } catch (_) {}
+    }
+
+    serialPort = null;
+    serialReader = null;
+    serialReadTask = null;
+
+    terminalWrite("\n[MicroPython disconnected]\n");
   }
 
-  try {
-    if (port) await port.close();
-  } catch (_) {}
+  if (picoBoot) {
+    try {
+      await picoBoot.disconnect();
+    } catch (_) {}
 
-  port = null;
-  reader = null;
-  connected = false;
+    picoBoot = null;
+    bootConnected = false;
+
+    terminalWrite("\n[BOOTSEL disconnected]\n");
+  }
+
+  bootConnected = false;
+  connecting = false;
 
   updateConnectionUI();
-  setStatus("Disconnected.");
-  terminalWrite("\n[Disconnected]\n");
+  setStatus("All connections disconnected.");
 }
 
-// MicroPython raw REPL execution
-async function enterRawRepl() {
-  await writeText("\x03\x03\x01");
+/* -------------------------------
+   PROJECT FILES
+-------------------------------- */
+
+function saveProject() {
+  try {
+    localStorage.setItem("picoide-main-py", editor.value);
+    editorStatus("Project saved on this phone.", "good");
+  } catch (error) {
+    editorStatus("Could not save project: " + error.message, "error");
+  }
+}
+
+function loadSavedProject() {
+  try {
+    const saved = localStorage.getItem("picoide-main-py");
+
+    if (saved !== null) {
+      editor.value = saved;
+      editorStatus("Your saved project was restored.");
+    }
+  } catch (error) {
+    editorStatus("Could not restore project.");
+  }
+}
+
+function exportProject() {
+  const blob = new Blob([editor.value], {
+    type: "text/x-python"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "main.py";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importProject(file) {
+  if (!file) return;
+
+  try {
+    editor.value = await file.text();
+    editorStatus("Imported " + file.name, "good");
+  } catch (error) {
+    editorStatus("Could not import file: " + error.message, "error");
+  }
+}
+
+/* -------------------------------
+   BUTTONS
+-------------------------------- */
+
+$("serialBtn").addEventListener("click", connectSerial);
+$("bootBtn").addEventListener("click", connectBootsel);
+$("disconnectBtn").addEventListener("click", disconnectAll);
+
+$("sendBtn").addEventListener("click", sendSerialCommand);
+
+$("commandInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendSerialCommand();
+});
+
+$("saveBtn").addEventListener("click", saveProject);
+$("exportBtn").addEventListener("click", exportProject);
+
+$("clearBtn").addEventListener("click", () => {
+  terminal.textContent = "";
+});
+
+$("fileInput").addEventListener("change", event => {
+  importProject(event.target.files[0]);
+  event.target.value = "";
+});
+
+editor.addEventListener("input", () => {
+  editorStatus("Unsaved changes");
+});
+
+/* -------------------------------
+   BROWSER COMPATIBILITY
+-------------------------------- */
+
+function checkBrowserSupport() {
+  const serialSupported = "serial" in navigator;
+  const usbSupported = "usb" in navigator;
+
+  const messages = [];
+
+  messages.push(
+    "Web Serial: " + (serialSupported ? "Available" : "Unavailable")
+  );
+
+  messages.push(
+    "WebUSB: " + (usbSupported ? "Available" : "Unavailable")
+  );
+
+  if (!window.isSecureContext) {
+    messages.push("HTTPS is required for browser USB features.");
+  }
+
+  $("connectionInfo").textContent = messages.join(" · ");
+}
+
+loadSavedProject();
+checkBrowserSupport();
+updateConnectionUI();
+</script>
+
+</body>
+</html>
+ await writeText("\x03\x03\x01");
   await delay(350);
 }
 
